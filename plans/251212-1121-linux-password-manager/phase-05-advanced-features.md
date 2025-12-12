@@ -7,7 +7,7 @@
 ### Week 9: Password History & Secure Notes
 
 #### Day 1-2: Password History Tracking
-- [ ] Implement password history storage
+- [x] Implement password history storage
 - [ ] Create password history viewer
 - [ ] Add password change tracking
 - [ ] Implement password recovery from history
@@ -37,7 +37,7 @@ private:
 ```
 
 #### Day 3-4: Secure Notes Storage
-- [ ] Create SecureNote model
+- [x] Create SecureNote model
 - [ ] Implement rich text editor with formatting
 - [ ] Add file attachment support
 - [ ] Create note categories and tags
@@ -113,8 +113,8 @@ public:
 ### Week 10: Credit Card Storage & Categories
 
 #### Day 1-2: Credit Card Information Storage
-- [ ] Create CreditCard model with PCI-DSS considerations
-- [ ] Implement card number encryption
+- [x] Create CreditCard model with PCI-DSS considerations
+- [x] Implement card number encryption
 - [ ] Add card expiration tracking
 - [ ] Create CVV handling (option to not store)
 - [ ] Add card type auto-detection
