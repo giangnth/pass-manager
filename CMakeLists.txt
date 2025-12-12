@@ -55,6 +55,10 @@ set(PROJECT_SOURCES
     src/ui/dialogs/TOTPSetupDialog.cpp
     src/ui/widgets/TOTPWidget.cpp
     src/ui/widgets/EntryDetailWidget.cpp
+    src/core/models/SecureNote.cpp
+    src/core/models/CreditCard.cpp
+    src/core/repositories/SecureNoteRepository.cpp
+    src/core/repositories/CreditCardRepository.cpp
 )
 
 # Executable
@@ -99,7 +103,10 @@ add_executable(TestAuthFlow
     src/core/crypto/SecureString.cpp
     src/core/crypto/CryptoManager.cpp
     src/core/models/PasswordEntry.cpp
+    src/core/models/SecureNote.cpp
+    src/core/models/CreditCard.cpp
     src/core/repositories/PasswordRepository.cpp
+    src/core/services/PasswordService.cpp
 )
 target_include_directories(TestAuthFlow PRIVATE 
     ${CMAKE_SOURCE_DIR}/src
@@ -118,6 +125,8 @@ add_executable(TestSyncAndRecovery
     src/core/crypto/SecureString.cpp
     src/core/repositories/PasswordRepository.cpp
     src/core/models/PasswordEntry.cpp
+    src/core/models/SecureNote.cpp
+    src/core/models/CreditCard.cpp
 )
 target_include_directories(TestSyncAndRecovery PRIVATE 
     ${CMAKE_SOURCE_DIR}/src
@@ -134,3 +143,24 @@ target_compile_definitions(PassManager PRIVATE
     -DSODIUM_STATIC
     -DSQLITE_HAS_CODEC
 )
+
+# Phase 5 Test
+add_executable(TestPhase5 
+    src/tests/TestPhase5.cpp
+    src/core/database/DatabaseManager.cpp
+    src/core/crypto/CryptoManager.cpp
+    src/core/crypto/SecureString.cpp
+    src/core/repositories/PasswordRepository.cpp
+    src/core/repositories/SecureNoteRepository.cpp
+    src/core/repositories/CreditCardRepository.cpp
+    src/core/models/PasswordEntry.cpp
+    src/core/models/SecureNote.cpp
+    src/core/models/CreditCard.cpp
+)
+target_include_directories(TestPhase5 PRIVATE 
+    ${CMAKE_SOURCE_DIR}/src
+    ${SQLCIPHER_INCLUDE_DIRS}
+    ${SODIUM_INCLUDE_DIRS}
+)
+target_link_libraries(TestPhase5 PRIVATE Qt6::Core Qt6::Sql ${SQLCIPHER_LIBRARIES} ${SODIUM_LIBRARIES})
+target_compile_definitions(TestPhase5 PRIVATE -DSQLITE_HAS_CODEC -DSODIUM_STATIC)

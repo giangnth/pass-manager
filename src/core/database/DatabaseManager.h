@@ -11,6 +11,8 @@ struct sqlite3;
 struct sqlite3_stmt;
 
 namespace Core::Repositories { class PasswordRepository; }
+namespace Core::Repositories { class SecureNoteRepository; }
+namespace Core::Repositories { class CreditCardRepository; }
 
 namespace Core::Database {
 
@@ -32,6 +34,8 @@ public:
 
     friend class TestDatabase; 
     friend class Core::Repositories::PasswordRepository;
+    friend class Core::Repositories::SecureNoteRepository;
+    friend class Core::Repositories::CreditCardRepository;
 
     // Helper to run query with results
     using QueryCallback = std::function<void(sqlite3_stmt*)>;

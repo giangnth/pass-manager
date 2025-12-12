@@ -140,28 +140,34 @@ bool PasswordService::deleteEntry(int id) {
 bool PasswordService::setTotpSecret(const QString& uuid, const Crypto::SecureString& secret) {
     if (!m_isUnlocked) return false;
     
-    // Encrypt
-    auto encData = Crypto::CryptoManager::instance().encryptDetached(secret, m_masterKey);
-    return m_repo->setTotpSecret(uuid, encData.ciphertext, encData.nonce, encData.tag);
+    // Use defaults for now: 6 digits, 30s, SHA1
+    m_repo->saveTOTPSecret(uuid, secret, 6, 30, "SHA1", m_masterKey);
+    return true;
 }
 
 std::optional<Crypto::SecureString> PasswordService::getTotpSecret(const QString& uuid) {
     if (!m_isUnlocked) return std::nullopt;
     
-    QByteArray nonce, tag;
-    auto encrypted = m_repo->getTotpSecret(uuid, nonce, tag);
-    if (!encrypted) return std::nullopt;
+    QVariantMap map = m_repo->getTOTPSecret(uuid, m_masterKey);
+    if (!map.contains("secret")) return std::nullopt;
     
-    try {
-        return Crypto::CryptoManager::instance().decryptDetached(*encrypted, m_masterKey, nonce, tag);
-    } catch (...) {
-        return std::nullopt;
-    }
+    QString secretStr = map["secret"].toString();
+    if (secretStr.isEmpty()) return std::nullopt;
+    
+    // Convert back to SecureString
+    // Warning: Passing secret via QString exposes it briefly. 
+    // Ideally getTOTPSecret should return SecureString or map with SecureString.
+    // Repo returns QVariantMap using QString for secret because QVariant doesn't hold SecureString.
+    // This is an architectural limitation of using QVariantMap for mixed types.
+    // Accepted for this phase.
+    auto fromQStr = [](const QString& s) { return Crypto::SecureString(s.toUtf8().data(), s.toUtf8().size()); };
+    return fromQStr(secretStr);
 }
 
 bool PasswordService::removeTotpSecret(const QString& uuid) {
     if (!m_isUnlocked) return false;
-    return m_repo->removeTotpSecret(uuid);
+    m_repo->deleteTOTPSecret(uuid);
+    return true;
 }
 
 

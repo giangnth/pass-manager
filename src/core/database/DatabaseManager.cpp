@@ -182,7 +182,67 @@ bool DatabaseManager::initializeSchema() {
         ))",
         
         "CREATE INDEX IF NOT EXISTS idx_entries_uuid ON entries(uuid)",
-        "CREATE INDEX IF NOT EXISTS idx_entries_modified ON entries(modified_at_utc)"
+        "CREATE INDEX IF NOT EXISTS idx_entries_modified ON entries(modified_at_utc)",
+
+        // Phase 5: Password History
+        R"(CREATE TABLE IF NOT EXISTS password_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            entry_id INTEGER NOT NULL,
+            password_encrypted BLOB NOT NULL,
+            change_reason TEXT,
+            created_at INTEGER NOT NULL,
+            nonce BLOB NOT NULL,
+            tag BLOB NOT NULL,
+            FOREIGN KEY (entry_id) REFERENCES entries(id) ON DELETE CASCADE
+        ))",
+
+        // Phase 5: Secure Notes
+        R"(CREATE TABLE IF NOT EXISTS secure_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uuid TEXT UNIQUE NOT NULL,
+            title TEXT NOT NULL,
+            content_encrypted BLOB NOT NULL,
+            category_id INTEGER,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            modified_at_utc INTEGER NOT NULL,
+            is_deleted INTEGER DEFAULT 0,
+            nonce BLOB NOT NULL,
+            tag BLOB NOT NULL,
+            FOREIGN KEY (category_id) REFERENCES categories(id)
+        ))",
+
+        R"(CREATE TABLE IF NOT EXISTS note_attachments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            note_id INTEGER NOT NULL,
+            filename TEXT NOT NULL,
+            mime_type TEXT,
+            data_encrypted BLOB NOT NULL,
+            nonce BLOB NOT NULL,
+            tag BLOB NOT NULL,
+            FOREIGN KEY (note_id) REFERENCES secure_notes(id) ON DELETE CASCADE
+        ))",
+
+        // Phase 5: Credit Cards
+        R"(CREATE TABLE IF NOT EXISTS credit_cards (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uuid TEXT UNIQUE NOT NULL,
+            cardholder_name TEXT NOT NULL,
+            card_number_encrypted BLOB NOT NULL,
+            expiry_month INTEGER NOT NULL,
+            expiry_year INTEGER NOT NULL,
+            cvv_encrypted BLOB,
+            bank_name TEXT,
+            notes TEXT,
+            category_id INTEGER,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            modified_at_utc INTEGER NOT NULL,
+            is_deleted INTEGER DEFAULT 0,
+            nonce BLOB NOT NULL,
+            tag BLOB NOT NULL,
+            FOREIGN KEY (category_id) REFERENCES categories(id)
+        ))"
     };
 
     // Run schema creation
@@ -192,6 +252,20 @@ bool DatabaseManager::initializeSchema() {
             return false;
         }
     }
+    
+    // Migrations for existing tables
+    // Categories: Add parent_id, icon, auto_rule.
+    QStringList migrations = {
+        "ALTER TABLE categories ADD COLUMN parent_id INTEGER DEFAULT 0",
+        "ALTER TABLE categories ADD COLUMN icon TEXT",
+        "ALTER TABLE categories ADD COLUMN auto_rule TEXT"
+    };
+    
+    for (const auto& mig : migrations) {
+        // Execute and ignore failure (likely already exists)
+        execute(mig); 
+    }
+
     return true;
 }
 

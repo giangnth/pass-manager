@@ -21,10 +21,21 @@ public:
     // Returns lightweight entries (password field is empty)
     std::vector<Models::PasswordEntry> getAllStrings(); // Plaintext metadata mainly
     
+    // History
+    struct HistoryItem {
+        int id;
+        Crypto::SecureString password;
+        QString changeReason;
+        QDateTime createdAt;
+    };
+    std::vector<HistoryItem> getHistory(int entryId, const Crypto::SecureString& masterKey);
+
     // TOTP
-    bool setTotpSecret(const QString& uuid, const QByteArray& encryptedSecret, const QByteArray& nonce, const QByteArray& tag);
-    std::optional<QByteArray> getTotpSecret(const QString& uuid, QByteArray& outNonce, QByteArray& outTag);
-    bool removeTotpSecret(const QString& uuid);
+    void saveTOTPSecret(const QString& entryUuid, const Crypto::SecureString& secret,
+                        int digits, int period, const QString& algorithm, const Crypto::SecureString& masterKey);
+    QVariantMap getTOTPSecret(const QString& entryUuid, const Crypto::SecureString& masterKey);
+    void deleteTOTPSecret(const QString& entryUuid); // Corrected syntax based on common patterns
+    bool removeTotpSecret(const QString& uuid); // This line was present in the user's snippet, keeping it.
 
     
     // Returns full entry with decrypted password
