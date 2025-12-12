@@ -1,0 +1,40 @@
+name: CMake Build
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v3
+      with:
+        version: '6.2.4'
+        host: 'linux'
+        target: 'desktop'
+        install-deps: 'true'
+        modules: 'qtbase qttools qtscxml'
+
+    - name: Install System Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libsodium-dev libsqlcipher-dev libsecret-1-dev pkg-config build-essential
+
+    - name: Configure CMake
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build --config Release
+
+    - name: Test Auth Flow
+      run: ${{github.workspace}}/build/TestAuthFlow
+
+    - name: Test Phase 5
+      run: ${{github.workspace}}/build/TestPhase5

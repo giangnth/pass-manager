@@ -52,13 +52,16 @@ set(PROJECT_SOURCES
     src/ui/dialogs/RecoveryDialog.cpp
     src/ui/dialogs/LoginDialog.h
     src/ui/dialogs/SetupDialog.cpp
+    src/ui/dialogs/AboutDialog.cpp
     src/ui/dialogs/TOTPSetupDialog.cpp
     src/ui/widgets/TOTPWidget.cpp
     src/ui/widgets/EntryDetailWidget.cpp
+    src/ui/widgets/SecureLineEdit.cpp
     src/core/models/SecureNote.cpp
     src/core/models/CreditCard.cpp
     src/core/repositories/SecureNoteRepository.cpp
     src/core/repositories/CreditCardRepository.cpp
+    src/core/utils/Logger.cpp
 )
 
 # Executable

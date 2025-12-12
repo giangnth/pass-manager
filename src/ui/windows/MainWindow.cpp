@@ -18,6 +18,7 @@
 #include "../../core/models/PasswordEntry.h"
 #include "../../core/sync/SyncManager.h"
 #include "../dialogs/RecoveryDialog.h"
+#include "../dialogs/AboutDialog.h"
 #include "../widgets/EntryDetailWidget.h"
 
 
@@ -142,6 +143,15 @@ void MainWindow::setupUi() {
         dialog.exec();
     });
     syncLayout->addWidget(recoveryBtn);
+
+    // About Button
+    QPushButton *aboutBtn = new QPushButton("About", syncContainer);
+    aboutBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
+    connect(aboutBtn, &QPushButton::clicked, this, [this]() {
+        UI::Dialogs::AboutDialog dialog(this);
+        dialog.exec();
+    });
+    syncLayout->addWidget(aboutBtn);
     
     sidebarLayout->addWidget(syncContainer);
 

@@ -3,8 +3,15 @@
 #include "core/crypto/SecureString.h"
 #include <QMessageBox>
 
+#include "core/utils/Logger.h"
+
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
+    
+    // Init Logger
+    Core::Utils::Logger::init();
+    qInfo() << "Starting PassManager...";
+
     app.setOrganizationName("Antigravity");
     app.setApplicationName("PassManager");
     
