@@ -36,6 +36,7 @@ set(PROJECT_SOURCES
     src/core/repositories/PasswordRepository.h
     src/core/services/PasswordService.cpp
     src/core/services/PasswordService.h
+    src/core/services/ImportExportManager.cpp
     src/core/network/OAuth2Manager.cpp
     src/core/network/DriveClient.cpp
     src/core/sync/SyncManager.cpp
@@ -61,6 +62,7 @@ set(PROJECT_SOURCES
     src/core/models/CreditCard.cpp
     src/core/repositories/SecureNoteRepository.cpp
     src/core/repositories/CreditCardRepository.cpp
+    src/core/repositories/CategoryRepository.cpp
     src/core/utils/Logger.cpp
 )
 

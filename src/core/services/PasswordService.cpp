@@ -1,5 +1,6 @@
 #include "PasswordService.h"
 #include "../database/DatabaseManager.h"
+#include "../repositories/PasswordRepository.h"
 #include "../crypto/CryptoManager.h"
 #include "../security/SecurityMonitor.h"
 #include <QDebug>
@@ -15,7 +16,9 @@ PasswordService& PasswordService::instance() {
 
 PasswordService::PasswordService() {
     // Repo uses the singleton DatabaseManager instance
-    m_repo = std::make_unique<Repositories::PasswordRepository>(Database::DatabaseManager::instance());
+    auto& db = Database::DatabaseManager::instance();
+    m_repo = std::make_unique<Repositories::PasswordRepository>(db);
+    m_categoryRepo = std::make_unique<Repositories::CategoryRepository>(db);
     
     // Auto-Lock Connection
     connect(&Security::SecurityMonitor::instance(), &Security::SecurityMonitor::lockRequested, 
@@ -135,6 +138,22 @@ bool PasswordService::updateEntry(const Models::PasswordEntry& entry) {
 bool PasswordService::deleteEntry(int id) {
     if (!m_isUnlocked) return false;
     return m_repo->remove(id);
+}
+
+// Categories
+QList<Repositories::Category> PasswordService::getAllCategories() {
+    if (!m_categoryRepo) return {};
+    return m_categoryRepo->getAll();
+}
+
+bool PasswordService::addCategory(const QString& name, const QString& color) {
+    if (!m_categoryRepo) return false;
+    return m_categoryRepo->add(name, color);
+}
+
+Repositories::Category PasswordService::getCategory(int id) {
+    if (!m_categoryRepo) return {0, "Uncategorized", ""};
+    return m_categoryRepo->get(id);
 }
 
 bool PasswordService::setTotpSecret(const QString& uuid, const Crypto::SecureString& secret) {

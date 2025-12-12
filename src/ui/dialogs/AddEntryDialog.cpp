@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
+#include <QInputDialog>
 
 namespace UI::Dialogs {
 
@@ -55,9 +56,35 @@ void AddEntryDialog::setupUi() {
     
     // Category
     layout->addWidget(new QLabel("Category:"));
+    auto catLayout = new QHBoxLayout();
     m_categoryCombo = new QComboBox();
-    m_categoryCombo->addItems({"Uncategorized", "Social", "Work", "Finance"}); // Placeholder
-    layout->addWidget(m_categoryCombo);
+    
+    // Populate Categories
+    auto categories = Core::Services::PasswordService::instance().getAllCategories();
+    m_categoryCombo->addItem("Uncategorized", 0);
+    for (const auto& cat : categories) {
+        m_categoryCombo->addItem(cat.name, cat.id);
+    }
+    
+    catLayout->addWidget(m_categoryCombo);
+
+    QPushButton *addCatBtn = new QPushButton("+");
+    addCatBtn->setFixedSize(25, 25);
+    connect(addCatBtn, &QPushButton::clicked, this, [this]() {
+        bool ok;
+        QString text = QInputDialog::getText(this, "New Category", "Category Name:", QLineEdit::Normal, "", &ok);
+        if (ok && !text.isEmpty()) {
+            if (Core::Services::PasswordService::instance().addCategory(text)) {
+                m_categoryCombo->clear();
+                m_categoryCombo->addItem("Uncategorized", 0);
+                auto cats = Core::Services::PasswordService::instance().getAllCategories();
+                for (const auto& c : cats) m_categoryCombo->addItem(c.name, c.id);
+                m_categoryCombo->setCurrentText(text);
+            }
+        }
+    });
+    catLayout->addWidget(addCatBtn);
+    layout->addLayout(catLayout);
     
     // Notes
     layout->addWidget(new QLabel("Notes:"));
@@ -98,7 +125,8 @@ void AddEntryDialog::onSave() {
     entry.setPassword(Core::Crypto::SecureString(m_passwordEdit->text().toStdString()));
     entry.setUrl(m_urlEdit->text());
     entry.setNotes(m_notesEdit->toPlainText());
-    // category mapping todo
+    entry.setNotes(m_notesEdit->toPlainText());
+    entry.setCategoryId(m_categoryCombo->currentData().toInt());
     
     if (Core::Services::PasswordService::instance().addEntry(entry)) {
         accept();

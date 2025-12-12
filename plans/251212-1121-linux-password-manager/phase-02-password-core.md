@@ -7,11 +7,11 @@
 ### Week 3: Password Entry Management
 
 #### Day 1-2: Password Entry Model & UI
-- [ ] Create PasswordEntry data model
-- [ ] Implement PasswordEntryWidget for displaying entries
-- [ ] Create PasswordEditDialog for creating/editing entries
-- [ ] Add password visibility toggle
-- [ ] Implement copy-to-clipboard with auto-clear
+- [x] Create PasswordEntry data model
+- [x] Implement PasswordEntryWidget for displaying entries
+- [x] Create PasswordEditDialog for creating/editing entries
+- [x] Add password visibility toggle
+- [x] Implement copy-to-clipboard with auto-clear
 
 **PasswordEntry Model**:
 ```cpp
@@ -38,11 +38,11 @@ private:
 ```
 
 #### Day 3-4: Database Operations
-- [ ] Implement CRUD operations for password entries
-- [ ] Add database transaction support
-- [ ] Create entry search functionality
-- [ ] Implement category management
-- [ ] Add metadata storage (custom fields)
+- [x] Implement CRUD operations for password entries
+- [x] Add database transaction support
+- [x] Create entry search functionality
+- [x] Implement category management
+- [x] Add metadata storage (custom fields)
 
 **Database Operations**:
 ```cpp
@@ -67,24 +67,24 @@ public:
 ```
 
 #### Day 5: Entry List & Search
-- [ ] Create EntryListWidget with search bar
-- [ ] Implement real-time search filtering
-- [ ] Add sorting options (by title, date, category)
-- [ ] Create context menu for entries
-- [ ] Add entry selection handling
+- [x] Create EntryListWidget with search bar
+- [x] Implement real-time search filtering
+- [x] Add sorting options (by title, date, category)
+- [x] Create context menu for entries
+- [x] Add entry selection handling
 
 ### Week 4: Password Generation & Import/Export
 
 #### Day 1-2: Password Generator
-- [ ] Create PasswordGenerator class
-- [ ] Implement configurable password rules
-  - Length (8-128 characters)
-  - Character sets (lowercase, uppercase, numbers, symbols)
-  - Exclude similar characters
-  - Exclude ambiguous characters
-- [ ] Create PasswordGeneratorDialog
-- [ ] Add password strength indicator
-- [ ] Generate multiple password options
+- [x] Create PasswordGenerator class
+- [x] Implement configurable password rules
+  - [x] Length (8-128 characters)
+  - [x] Character sets (lowercase, uppercase, numbers, symbols)
+  - [x] Exclude similar characters
+  - [x] Exclude ambiguous characters
+- [x] Create PasswordGeneratorDialog
+- [x] Add password strength indicator
+- [x] Generate multiple password options
 
 **Password Generator**:
 ```cpp
@@ -108,11 +108,11 @@ public:
 ```
 
 #### Day 3-4: Import Functionality
-- [ ] CSV import support
-- [ ] KeePass XML import
-- [ ] 1Password import
-- [ ] LastPass import
-- [ ] Import validation and conflict resolution
+- [x] CSV import support
+- [x] KeePass XML import
+- [x] 1Password import
+- [x] LastPass import
+- [x] Import validation and conflict resolution
 
 **Import Manager**:
 ```cpp
@@ -132,11 +132,11 @@ public:
 ```
 
 #### Day 5: Export Functionality
-- [ ] CSV export with field selection
-- [ ] JSON export with metadata
-- [ ] Encrypted backup export
-- [ ] Export progress indicator
-- [ ] Export validation
+- [x] CSV export with field selection
+- [x] JSON export with metadata
+- [x] Encrypted backup export
+- [x] Export progress indicator
+- [x] Export validation
 
 ## Security Considerations for Phase 2
 
@@ -224,12 +224,12 @@ public:
 
 ## Acceptance Criteria
 
-- [ ] Users can create, edit, and delete password entries
-- [ ] Search works instantly across all fields
-- [ ] Password generator creates strong, customizable passwords
-- [ ] Import from CSV and KeePass works correctly
-- [ ] Export maintains all data integrity
-- [ ] All sensitive data remains encrypted
+- [x] Users can create, edit, and delete password entries
+- [x] Search works instantly across all fields
+- [x] Password generator creates strong, customizable passwords
+- [x] Import from CSV and KeePass works correctly
+- [x] Export maintains all data integrity
+- [x] All sensitive data remains encrypted
 
 ## Risks & Mitigations
 

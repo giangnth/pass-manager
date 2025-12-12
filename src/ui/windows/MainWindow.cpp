@@ -19,7 +19,10 @@
 #include "../../core/sync/SyncManager.h"
 #include "../dialogs/RecoveryDialog.h"
 #include "../dialogs/AboutDialog.h"
-#include "../widgets/EntryDetailWidget.h"
+#include <QMenu>
+#include <QFileDialog>
+#include <QMessageBox>
+#include "../../core/services/ImportExportManager.h"
 
 
 
@@ -152,7 +155,45 @@ void MainWindow::setupUi() {
         dialog.exec();
     });
     syncLayout->addWidget(aboutBtn);
-    
+
+    // Export Button
+    QPushButton *exportBtn = new QPushButton("Export CSV", syncContainer);
+    exportBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
+    connect(exportBtn, &QPushButton::clicked, this, [this]() {
+        QString path = QFileDialog::getSaveFileName(this, "Export CSV", "", "CSV Files (*.csv)");
+        if (!path.isEmpty()) {
+            auto entries = Core::Services::PasswordService::instance().getAllEntries();
+            std::vector<Core::Models::PasswordEntry> fullEntries;
+            for(const auto& meta : entries) {
+                auto detail = Core::Services::PasswordService::instance().getEntryDetail(meta.id());
+                if(detail) fullEntries.push_back(*detail);
+            }
+            if (Core::Services::ImportExportManager::exportToCSV(path, fullEntries)) {
+                QMessageBox::information(this, "Success", "Export successful!");
+            } else {
+                QMessageBox::warning(this, "Error", "Failed to export data.");
+            }
+        }
+    });
+    syncLayout->addWidget(exportBtn);
+
+    // Import Button
+    QPushButton *importBtn = new QPushButton("Import CSV", syncContainer);
+    importBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
+    connect(importBtn, &QPushButton::clicked, this, [this]() {
+        QString path = QFileDialog::getOpenFileName(this, "Import CSV", "", "CSV Files (*.csv)");
+        if (!path.isEmpty()) {
+            auto entries = Core::Services::ImportExportManager::importFromCSV(path);
+            int count = 0;
+            for (auto& entry : entries) {
+                if (Core::Services::PasswordService::instance().addEntry(entry)) count++;
+            }
+            QMessageBox::information(this, "Import", QString("Imported %1 entries.").arg(count));
+            refreshList();
+        }
+    });
+    syncLayout->addWidget(importBtn);
+
     sidebarLayout->addWidget(syncContainer);
 
 
@@ -175,6 +216,13 @@ void MainWindow::setupUi() {
     connect(addButton, &QPushButton::clicked, this, &MainWindow::onAddItemClicked);
     lhLayout->addWidget(addButton);
     listLayout->addWidget(listHeader);
+
+    // Search Bar
+    m_searchBar = new QLineEdit(listPane);
+    m_searchBar->setPlaceholderText("Search...");
+    m_searchBar->setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 5px; margin: 5px; border-radius: 4px;");
+    connect(m_searchBar, &QLineEdit::textChanged, this, &MainWindow::onSearchTextChanged);
+    listLayout->addWidget(m_searchBar);
 
     m_entryList = new QListWidget(listPane);
     m_entryList->setStyleSheet("border: none; background: transparent; color: #ddd;");
@@ -261,5 +309,17 @@ void MainWindow::refreshList() {
         QListWidgetItem *item = new QListWidgetItem(entry.title(), m_entryList);
         item->setData(Qt::UserRole, entry.id());
         // item->setSubtitle(entry.username()); // Custom widget needed for subtitle
+    }
+    // Re-apply filter if exists
+    if (!m_searchBar->text().isEmpty()) {
+        onSearchTextChanged(m_searchBar->text());
+    }
+}
+
+void MainWindow::onSearchTextChanged(const QString &text) {
+    for (int i = 0; i < m_entryList->count(); ++i) {
+        QListWidgetItem *item = m_entryList->item(i);
+        bool match = item->text().contains(text, Qt::CaseInsensitive);
+        item->setHidden(!match);
     }
 }

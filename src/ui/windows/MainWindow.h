@@ -3,12 +3,11 @@
 #include <QMainWindow>
 #include <QListWidgetItem>
 #include <QStackedWidget>
+#include <QLineEdit>
 #include <QLabel>
 #include <QProgressBar>
 #include <QPushButton>
-#include "../../core/models/PasswordEntry.h"
 #include "../widgets/EntryDetailWidget.h"
-
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -22,12 +21,14 @@ private slots:
     void onAddItemClicked();
     void refreshList();
     void onEntrySelected(QListWidgetItem *item);
+    void onSearchTextChanged(const QString &text);
 
 private:
     void setupUi();
     void setupSidebar();
     
     QListWidget *m_entryList;
+    QLineEdit *m_searchBar;
     QStackedWidget *m_centralStack;
     UI::Widgets::EntryDetailWidget *m_detailWidget;
     
