@@ -40,7 +40,7 @@ bool PasswordRepository::add(Models::PasswordEntry& entry, const Crypto::SecureS
          << cipher
          << entry.url()
          << entry.notes()
-         << entry.categoryId()
+         << (entry.categoryId() == 0 ? QVariant() : entry.categoryId())
          << entry.createdAt().toMSecsSinceEpoch()
          << entry.updatedAt().toMSecsSinceEpoch()
          << entry.modifiedAtUtc()
@@ -52,7 +52,11 @@ bool PasswordRepository::add(Models::PasswordEntry& entry, const Crypto::SecureS
     qDebug() << "Executing INSERT with" << args.size() << "args. Cipher size:" << cipher.size() << "Nonce size:" << nonce.size();
 
     // Execute via friend access
-    return m_db.execute(sql, args);
+    if (m_db.execute(sql, args)) {
+        entry.setId(static_cast<int>(m_db.getLastInsertId()));
+        return true;
+    }
+    return false;
 }
 
 std::vector<Models::PasswordEntry> PasswordRepository::getAllStrings() {
@@ -169,7 +173,8 @@ bool PasswordRepository::update(const Models::PasswordEntry& entry, const Crypto
     
     QVariantList args;
     args << entry.title() << entry.username() << cipher << entry.url() << entry.notes() 
-         << entry.categoryId() << now << now << nonce << entry.id();
+         << (entry.categoryId() == 0 ? QVariant() : entry.categoryId()) 
+         << now << now << nonce << entry.id();
          
     return m_db.execute(sql, args);
 }

@@ -95,7 +95,9 @@ bool DatabaseManager::executeQuery(const QString& sql, const QVariantList& args,
     for (int i = 0; i < args.size(); ++i) {
         int idx = i + 1;
         const QVariant& arg = args[i];
-        if (arg.typeId() == QMetaType::Int || arg.typeId() == QMetaType::LongLong) {
+        if (arg.isNull()) {
+             sqlite3_bind_null(stmt, idx);
+        } else if (arg.typeId() == QMetaType::Int || arg.typeId() == QMetaType::LongLong) {
             sqlite3_bind_int64(stmt, idx, arg.toLongLong());
         } else if (arg.typeId() == QMetaType::Double) {
             sqlite3_bind_double(stmt, idx, arg.toDouble());
@@ -128,6 +130,11 @@ bool DatabaseManager::executeQuery(const QString& sql, const QVariantList& args,
 
     sqlite3_finalize(stmt);
     return success;
+}
+
+long long DatabaseManager::getLastInsertId() const {
+    if (!m_db) return 0;
+    return sqlite3_last_insert_rowid(m_db);
 }
 
 bool DatabaseManager::initializeSchema() {

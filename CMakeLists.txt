@@ -8,7 +8,14 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 # Dependencies
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Sql Network)
+find_package(Qt6 REQUIRED COMPONENTS
+    Core
+    Gui
+    Widgets
+    Sql
+    Concurrent
+    Network
+)
 find_package(PkgConfig REQUIRED)
 
 # Libsodium for Secure Memory & Crypto
@@ -64,6 +71,13 @@ set(PROJECT_SOURCES
     src/core/repositories/CreditCardRepository.cpp
     src/core/repositories/CategoryRepository.cpp
     src/core/utils/Logger.cpp
+    src/utils/ThemeManager.cpp
+    src/utils/AnimationController.cpp
+    src/utils/ShortcutManager.cpp
+    src/utils/SystemTrayManager.cpp
+    src/utils/NotificationManager.cpp
+    src/core/services/AdvancedSearchEngine.cpp
+    src/core/services/AnalyticsManager.cpp
 )
 
 # Executable
@@ -82,7 +96,7 @@ target_link_libraries(PassManager PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
-    Qt6::Sql
+    Qt6::Concurrent
     Qt6::Network
     ${SODIUM_LIBRARIES}
     ${SQLCIPHER_LIBRARIES}
@@ -169,3 +183,96 @@ target_include_directories(TestPhase5 PRIVATE
 )
 target_link_libraries(TestPhase5 PRIVATE Qt6::Core Qt6::Sql ${SQLCIPHER_LIBRARIES} ${SODIUM_LIBRARIES})
 target_compile_definitions(TestPhase5 PRIVATE -DSQLITE_HAS_CODEC -DSODIUM_STATIC)
+
+# Phase 2 Core Test
+add_executable(TestPhase2Core 
+    src/tests/TestPhase2Core.cpp
+    src/core/database/DatabaseManager.cpp
+    src/core/crypto/CryptoManager.cpp
+    src/core/crypto/SecureString.cpp
+    src/core/repositories/PasswordRepository.cpp
+    src/core/repositories/CategoryRepository.cpp
+    src/core/models/PasswordEntry.cpp
+    src/core/models/SecureNote.cpp
+    src/core/models/CreditCard.cpp
+    src/core/services/ImportExportManager.cpp
+)
+target_include_directories(TestPhase2Core PRIVATE 
+    ${CMAKE_SOURCE_DIR}/src
+    ${SQLCIPHER_INCLUDE_DIRS}
+    ${SODIUM_INCLUDE_DIRS}
+)
+target_link_libraries(TestPhase2Core PRIVATE Qt6::Core Qt6::Sql ${SQLCIPHER_LIBRARIES} ${SODIUM_LIBRARIES})
+target_compile_definitions(TestPhase2Core PRIVATE -DSQLITE_HAS_CODEC -DSODIUM_STATIC)
+
+# --- Testing Phase 7 ---
+enable_testing()
+
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+)
+# For Windows: Prevent overriding the parent project's compiler/linker settings
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+# Test Executable
+add_executable(passmanager_tests
+    tests/main.cpp
+    tests/crypto/CryptoTests.cpp
+    tests/database/DatabaseTests.cpp
+    tests/models/ModelTests.cpp
+    tests/performance/PerformanceTests.cpp
+    tests/performance/ConcurrencyTests.cpp
+    tests/security/SecurityTests.cpp
+    # Core Sources (Re-included)
+    src/core/security/RateLimiter.cpp
+    src/core/security/PasswordStrengthAnalyzer.cpp
+    src/core/crypto/SecureString.cpp
+    src/core/crypto/CryptoManager.cpp
+    src/core/database/DatabaseManager.cpp
+    src/core/models/PasswordEntry.cpp
+    src/core/repositories/PasswordRepository.cpp
+    src/core/repositories/SecureNoteRepository.cpp
+    src/core/repositories/CreditCardRepository.cpp
+    src/core/repositories/CategoryRepository.cpp
+    src/core/network/OAuth2Manager.cpp
+    src/core/network/DriveClient.cpp
+    src/core/sync/SyncManager.cpp
+    src/utils/SystemTrayManager.cpp
+    src/utils/NotificationManager.cpp
+    src/core/services/AdvancedSearchEngine.cpp
+    src/core/services/AnalyticsManager.cpp
+    src/core/utils/Logger.cpp
+    src/core/models/SecureNote.cpp
+    src/core/models/CreditCard.cpp
+    src/core/services/PasswordService.cpp
+    src/core/services/ImportExportManager.cpp
+    src/core/security/KeyringManager.cpp
+    src/core/security/SecurityMonitor.cpp
+    src/core/security/RecoveryManager.cpp
+    src/utils/PasswordGenerator.cpp
+    src/core/crypto/TOTPGenerator.cpp
+)
+
+target_link_libraries(passmanager_tests
+    PRIVATE
+    GTest::gtest_main
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::Sql
+    Qt6::Network
+    Qt6::Concurrent
+    ${SODIUM_LIBRARIES}
+    ${SQLCIPHER_LIBRARIES}
+    ${LIBSECRET_LIBRARIES}
+)
+
+target_include_directories(passmanager_tests PRIVATE 
+    src
+    ${SODIUM_INCLUDE_DIRS}
+    ${SQLCIPHER_INCLUDE_DIRS}
+    ${LIBSECRET_INCLUDE_DIRS}
+)
+target_compile_definitions(passmanager_tests PRIVATE -DSQLITE_HAS_CODEC -DSODIUM_STATIC)

@@ -11,14 +11,17 @@ struct Category {
     int id;
     QString name;
     QString color;
+    QString icon;
+    int parentId = 0;
+    QString autoRule;
 };
 
 class CategoryRepository {
 public:
     explicit CategoryRepository(Database::DatabaseManager& db);
 
-    bool add(const QString& name, const QString& color = "#007ACC");
-    bool update(int id, const QString& name, const QString& color);
+    bool add(const QString& name, const QString& color = "#007ACC", const QString& icon = "", int parentId = 0, const QString& autoRule = "");
+    bool update(int id, const QString& name, const QString& color, const QString& icon, int parentId, const QString& autoRule);
     bool remove(int id);
     QList<Category> getAll() const;
     Category get(int id) const;

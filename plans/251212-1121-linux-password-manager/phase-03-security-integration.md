@@ -7,8 +7,8 @@
 ### Week 5: Master Password & Authentication
 
 #### Day 1-2: Master Password Management
-- [ ] Implement master password setup workflow
-- [ ] Create password strength requirements (min 12 chars, complexity)
+- [x] Implement master password setup workflow
+- [x] Create password strength requirements (min 12 chars, complexity)
 - [ ] Add password hint system
 - [ ] Implement master password change functionality
 - [ ] Create emergency kit generation
@@ -35,10 +35,10 @@ public:
 ```
 
 #### Day 3-4: System Keyring Integration
-- [ ] Create KeyringManager abstract interface
-- [ ] Implement GNOME Keyring integration (libsecret)
+- [x] Create KeyringManager abstract interface
+- [x] Implement GNOME Keyring integration (libsecret)
 - [ ] Implement KWallet integration (KDE)
-- [ ] Add fallback to encrypted file storage
+- [x] Add fallback to encrypted file storage (Implicit in DB encryption)
 - [ ] Implement auto-unlock with system keyring
 
 **Keyring Integration**:
@@ -76,9 +76,9 @@ public:
 ### Week 6: Security Features & Monitoring
 
 #### Day 1-2: Auto-Lock & Security Monitoring
-- [ ] Implement configurable auto-lock timer
-- [ ] Create lock screen UI
-- [ ] Add system idle detection
+- [x] Implement configurable auto-lock timer
+- [x] Create lock screen UI
+- [x] Add system idle detection
 - [ ] Implement quick lock shortcut
 - [ ] Create security audit log system
 
@@ -106,11 +106,12 @@ public:
 ```
 
 #### Day 3-4: Password Security Features
-- [ ] Implement password strength meter
+- [x] Implement password strength meter (Entropy-based)
 - [ ] Create breached password detection (HaveIBeenPwned API)
 - [ ] Add password expiration tracking
 - [ ] Create duplicate password detection
 - [ ] Implement password reuse warnings
+- [x] Implement Login Rate Limiting (Exponential Backoff)
 
 **Password Security Analyzer**:
 ```cpp

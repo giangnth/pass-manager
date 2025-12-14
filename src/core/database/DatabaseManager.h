@@ -9,6 +9,7 @@
 // Forward declaration to avoid exposing sqlite3 headers extensively
 struct sqlite3;
 struct sqlite3_stmt;
+class DatabaseTests;
 
 namespace Core::Repositories { class PasswordRepository; }
 namespace Core::Repositories { class SecureNoteRepository; }
@@ -33,6 +34,7 @@ public:
     bool initializeSchema();
 
     friend class TestDatabase; 
+    friend class ::DatabaseTests;
     friend class Core::Repositories::PasswordRepository;
     friend class Core::Repositories::SecureNoteRepository;
     friend class Core::Repositories::CreditCardRepository;
@@ -41,18 +43,26 @@ public:
     using QueryCallback = std::function<void(sqlite3_stmt*)>;
     bool executeQuery(const QString& sql, const QVariantList& args, QueryCallback callback);
 
+    long long getLastInsertId() const;
 
-private:
+    // Public for Testing
     DatabaseManager();
     ~DatabaseManager();
+
+private:
+    // DatabaseManager(); // Moved to public
+    // ~DatabaseManager(); // Moved to public
     
     // Disable copy/move
     DatabaseManager(const DatabaseManager&) = delete;
     DatabaseManager& operator=(const DatabaseManager&) = delete;
 
+    // Public for internal/testing use
+public:
     bool execute(const QString& sql);
     bool execute(const QString& sql, const QVariantList& args);
 
+private:
     sqlite3* m_db = nullptr;
     QString m_dbPath;
 };

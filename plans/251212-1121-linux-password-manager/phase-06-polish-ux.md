@@ -179,6 +179,24 @@ public:
 };
 ```
 
+### Security & Accessibilty Mitigations (Refined)
+
+1.  **Compositor Leak Prevention**: 
+    - `AnimationController` will explicitly skip any opacity/transform animations on `SecureLineEdit` or widgets containing sensitive data.
+    - Use `Qt::WA_OpaquePaintEvent` on sensitive containers to hint the compositor.
+
+2.  **Accessibility Compliance**:
+    - **Double Coding**: Never rely on color alone. Security strength will show Icon + Text + Color.
+    - **High Contrast**: Ensure `Dark Mode` meets 7:1 contrast ratio for text.
+
+3.  **Latency Optimization**:
+    - **Zero-Copy Startup**: Default themes (Light/Dark) must be compiled into binary (`.qrc`).
+    - **Lazy Loading**: Only load `LoginDialog` styles initially; load main window styles after auth.
+
+4.  **Shortcut Safety**:
+    - Default Lock shortcut: `Ctrl+Shift+L` (Avoids OS collision).
+    - Shortcuts must be configurable via `settings.json`.
+
 ## Theme System Design
 
 ### CSS Structure

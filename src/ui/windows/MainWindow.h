@@ -9,6 +9,8 @@
 #include <QPushButton>
 #include "../widgets/EntryDetailWidget.h"
 
+namespace Utils { class SystemTrayManager; }
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
@@ -22,6 +24,8 @@ private slots:
     void refreshList();
     void onEntrySelected(QListWidgetItem *item);
     void onSearchTextChanged(const QString &text);
+    
+    void setupShortcuts();
 
 private:
     void setupUi();
@@ -33,8 +37,16 @@ private:
     UI::Widgets::EntryDetailWidget *m_detailWidget;
     
     // Sync UI
-
     QPushButton *m_syncBtn;
     QLabel *m_syncStatusLabel;
     QProgressBar *m_syncProgressBar;
+    
+    // Tray
+    Utils::SystemTrayManager* m_trayManager;
 };
+
+// Forward decl in namespace
+namespace Utils { class SystemTrayManager; }
+
+// Since we can't easily add member without full type or forward decl at top, 
+// let's put the forward decl at the top and the member here.

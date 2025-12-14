@@ -23,6 +23,11 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include "../../core/services/ImportExportManager.h"
+#include "../../utils/ShortcutManager.h"
+#include "../../utils/AnimationController.h"
+#include "../../utils/SystemTrayManager.h"
+#include "../../utils/NotificationManager.h"
+#include <QAction>
 
 
 
@@ -79,6 +84,30 @@ MainWindow::MainWindow(QWidget *parent)
             });
 
     refreshList();
+    
+    // Setup System Tray
+    m_trayManager = new Utils::SystemTrayManager(this);
+    m_trayManager->show();
+    
+    connect(m_trayManager, &Utils::SystemTrayManager::showWindowRequested, this, [this]() {
+        this->show();
+        this->raise();
+        this->activateWindow();
+    });
+    
+    connect(m_trayManager, &Utils::SystemTrayManager::lockRequested, &Core::Services::PasswordService::instance(), &Core::Services::PasswordService::lockDatabase);
+    
+    connect(m_trayManager, &Utils::SystemTrayManager::quitRequested, qApp, &QApplication::quit);
+    
+    // Setup Notifications
+    connect(&Utils::NotificationManager::instance(), &Utils::NotificationManager::notificationRequested,
+            this, [this](const QString& title, const QString& msg, Utils::NotificationManager::Type type) {
+                QSystemTrayIcon::MessageIcon icon = QSystemTrayIcon::Information;
+                if (type == Utils::NotificationManager::Type::Warning) icon = QSystemTrayIcon::Warning;
+                if (type == Utils::NotificationManager::Type::Error) icon = QSystemTrayIcon::Critical;
+                
+                m_trayManager->showMessage(title, msg, icon);
+            });
 }
 
 MainWindow::~MainWindow() = default;
@@ -98,36 +127,35 @@ void MainWindow::setupUi() {
     // Pane 1: Sidebar
     QWidget *sidebar = new QWidget(this);
     sidebar->setFixedWidth(250);
-    sidebar->setStyleSheet("background-color: #1E1E1E; color: white;");
+    // sidebar->setStyleSheet("background-color: #1E1E1E; color: white;"); // Themes handle this
     
     QVBoxLayout *sidebarLayout = new QVBoxLayout(sidebar);
     QLabel *logoLabel = new QLabel("PassManager", sidebar);
-    logoLabel->setStyleSheet("font-weight: bold; font-size: 18px; padding: 10px;");
+    // logoLabel->setStyleSheet("font-weight: bold; font-size: 18px; padding: 10px;");
     sidebarLayout->addWidget(logoLabel);
     
     QListWidget *navMenu = new QListWidget(sidebar);
     navMenu->addItem("All Items");
     navMenu->addItem("Favorites");
     navMenu->addItem("Trash");
-    navMenu->setStyleSheet("border: none; background: transparent;");
+    // navMenu->setStyleSheet("border: none; background: transparent;");
     sidebarLayout->addWidget(navMenu);
     
     sidebarLayout->addStretch();
     
     QLabel *syncStatus = new QLabel("Synced with Google Drive", sidebar);
-    syncStatus->setStyleSheet("color: #00E5FF; padding: 10px;");
-    // sidebarLayout->addWidget(syncStatus); // Replace with active UI
+    // syncStatus->setStyleSheet("color: #00E5FF; padding: 10px;");
     
     // Sync UI Area
     QWidget *syncContainer = new QWidget(sidebar);
     QVBoxLayout *syncLayout = new QVBoxLayout(syncContainer);
     
     m_syncBtn = new QPushButton("Sync Now", syncContainer);
-    m_syncBtn->setStyleSheet("background-color: #2962FF; color: white; padding: 5px;");
+    // m_syncBtn->setStyleSheet("background-color: #2962FF; color: white; padding: 5px;");
     connect(m_syncBtn, &QPushButton::clicked, this, &MainWindow::onSyncClicked);
     
     m_syncStatusLabel = new QLabel("Ready", syncContainer);
-    m_syncStatusLabel->setStyleSheet("color: #888; font-size: 10px;");
+    // m_syncStatusLabel->setStyleSheet("color: #888; font-size: 10px;");
     
     m_syncProgressBar = new QProgressBar(syncContainer);
     m_syncProgressBar->setTextVisible(false);
@@ -140,7 +168,7 @@ void MainWindow::setupUi() {
     
     // Recovery Button
     QPushButton *recoveryBtn = new QPushButton("Recovery", syncContainer);
-    recoveryBtn->setStyleSheet("background-color: #388E3C; color: white; padding: 5px; margin-top: 5px;");
+    // recoveryBtn->setStyleSheet("background-color: #388E3C; color: white; padding: 5px; margin-top: 5px;");
     connect(recoveryBtn, &QPushButton::clicked, this, [this]() {
         UI::Dialogs::RecoveryDialog dialog(this);
         dialog.exec();
@@ -149,7 +177,7 @@ void MainWindow::setupUi() {
 
     // About Button
     QPushButton *aboutBtn = new QPushButton("About", syncContainer);
-    aboutBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
+    // aboutBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
     connect(aboutBtn, &QPushButton::clicked, this, [this]() {
         UI::Dialogs::AboutDialog dialog(this);
         dialog.exec();
@@ -158,7 +186,7 @@ void MainWindow::setupUi() {
 
     // Export Button
     QPushButton *exportBtn = new QPushButton("Export CSV", syncContainer);
-    exportBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
+    // exportBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
     connect(exportBtn, &QPushButton::clicked, this, [this]() {
         QString path = QFileDialog::getSaveFileName(this, "Export CSV", "", "CSV Files (*.csv)");
         if (!path.isEmpty()) {
@@ -179,7 +207,7 @@ void MainWindow::setupUi() {
 
     // Import Button
     QPushButton *importBtn = new QPushButton("Import CSV", syncContainer);
-    importBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
+    // importBtn->setStyleSheet("background-color: #555; color: white; padding: 5px; margin-top: 5px;");
     connect(importBtn, &QPushButton::clicked, this, [this]() {
         QString path = QFileDialog::getOpenFileName(this, "Import CSV", "", "CSV Files (*.csv)");
         if (!path.isEmpty()) {
@@ -200,7 +228,7 @@ void MainWindow::setupUi() {
     // Pane 2: Entry List
     QWidget *listPane = new QWidget(this);
     listPane->setFixedWidth(300);
-    listPane->setStyleSheet("background-color: #252526; border-right: 1px solid #333;");
+    // listPane->setStyleSheet("background-color: #252526; border-right: 1px solid #333;");
     
     QVBoxLayout *listLayout = new QVBoxLayout(listPane);
     listLayout->setContentsMargins(0,0,0,0);
@@ -212,7 +240,7 @@ void MainWindow::setupUi() {
     lhLayout->addStretch();
     QPushButton *addButton = new QPushButton("+");
     addButton->setFixedSize(30,30);
-    addButton->setStyleSheet("background-color: #2962FF; color: white; border-radius: 15px;");
+    addButton->setProperty("primary", true); // Use ID for theme
     connect(addButton, &QPushButton::clicked, this, &MainWindow::onAddItemClicked);
     lhLayout->addWidget(addButton);
     listLayout->addWidget(listHeader);
@@ -220,25 +248,25 @@ void MainWindow::setupUi() {
     // Search Bar
     m_searchBar = new QLineEdit(listPane);
     m_searchBar->setPlaceholderText("Search...");
-    m_searchBar->setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 5px; margin: 5px; border-radius: 4px;");
+    // m_searchBar->setStyleSheet("background-color: #333; color: white; border: 1px solid #555; padding: 5px; margin: 5px; border-radius: 4px;");
     connect(m_searchBar, &QLineEdit::textChanged, this, &MainWindow::onSearchTextChanged);
     listLayout->addWidget(m_searchBar);
 
     m_entryList = new QListWidget(listPane);
-    m_entryList->setStyleSheet("border: none; background: transparent; color: #ddd;");
+    // m_entryList->setStyleSheet("border: none; background: transparent; color: #ddd;");
     connect(m_entryList, &QListWidget::itemClicked, this, &MainWindow::onEntrySelected);
     listLayout->addWidget(m_entryList);
 
     // Pane 3: Detail View
     QWidget *detailPane = new QWidget(this);
-    detailPane->setStyleSheet("background-color: #121212;");
+    // detailPane->setStyleSheet("background-color: #121212;");
     
     QVBoxLayout *detailLayout = new QVBoxLayout(detailPane);
     m_centralStack = new QStackedWidget(detailPane);
     
     QLabel *placeholder = new QLabel("Select an item to view details", m_centralStack);
     placeholder->setAlignment(Qt::AlignCenter);
-    placeholder->setStyleSheet("color: #757575; font-size: 16px;");
+    // placeholder->setStyleSheet("color: #757575; font-size: 16px;");
     m_centralStack->addWidget(placeholder);
     
     m_detailWidget = new UI::Widgets::EntryDetailWidget(m_centralStack);
@@ -266,6 +294,9 @@ void MainWindow::setupUi() {
         m_syncStatusLabel->setToolTip(msg);
         m_syncProgressBar->hide();
         if (success) refreshList(); // Refresh UI after sync
+        
+        // Visual Feedback via Animation
+        Utils::AnimationController::instance().shake(m_syncBtn);
     });
     
     connect(&Core::Sync::SyncManager::instance(), &Core::Sync::SyncManager::syncProgress, this, [this](int val, int max, QString status) {
@@ -277,6 +308,36 @@ void MainWindow::setupUi() {
             m_syncProgressBar->setRange(0, 0);
         }
     });
+    
+    setupShortcuts();
+}
+
+void MainWindow::setupShortcuts() {
+    auto& shortcuts = Utils::ShortcutManager::instance();
+    
+    // Add Entry: Ctrl+N
+    QAction* addAction = new QAction(this);
+    connect(addAction, &QAction::triggered, this, &MainWindow::onAddItemClicked);
+    shortcuts.registerAction("entry.add", "Add New Entry", QKeySequence("Ctrl+N"), addAction);
+    this->addAction(addAction);
+    
+    // Lock: Ctrl+Shift+L
+    QAction* lockAction = new QAction(this);
+    connect(lockAction, &QAction::triggered, &Core::Services::PasswordService::instance(), &Core::Services::PasswordService::lockDatabase);
+    shortcuts.registerAction("app.lock", "Lock Application", QKeySequence("Ctrl+Shift+L"), lockAction);
+    this->addAction(lockAction);
+    
+    // Search: Ctrl+F
+    QAction* searchAction = new QAction(this);
+    connect(searchAction, &QAction::triggered, m_searchBar, QOverload<>::of(&QLineEdit::setFocus)); // Simplified focus
+    shortcuts.registerAction("app.search", "Focus Search", QKeySequence("Ctrl+F"), searchAction);
+    this->addAction(searchAction);
+    
+    // Sync: Ctrl+S
+    QAction* syncAction = new QAction(this);
+    connect(syncAction, &QAction::triggered, this, &MainWindow::onSyncClicked);
+    shortcuts.registerAction("app.sync", "Sync Now", QKeySequence("Ctrl+S"), syncAction);
+    this->addAction(syncAction);
 }
 
 void MainWindow::onSyncClicked() {

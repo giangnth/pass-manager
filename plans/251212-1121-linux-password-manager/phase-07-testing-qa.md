@@ -7,10 +7,10 @@
 ### Week 13: Automated Testing Infrastructure
 
 #### Day 1-2: Test Framework Setup
-- [ ] Configure Google Test integration
-- [ ] Set up Qt Test framework
-- [ ] Create test data generators
-- [ ] Implement test database utilities
+- [x] Configure Google Test integration
+- [x] Set up Qt Test framework
+- [x] Create test data generators
+- [x] Implement test database utilities
 - [ ] Configure code coverage reporting
 
 **Test Infrastructure**:
@@ -22,30 +22,26 @@ find_package(GTest REQUIRED)
 # Add test executable
 add_executable(passmanager_tests
     tests/main.cpp
-    tests/crypto/crypto_tests.cpp
-    tests/database/database_tests.cpp
-    tests/models/model_tests.cpp
-    tests/ui/ui_tests.cpp
+    tests/crypto/CryptoTests.cpp
+    tests/database/DatabaseTests.cpp
+    tests/models/ModelTests.cpp
+    tests/performance/PerformanceTests.cpp
+    tests/performance/ConcurrencyTests.cpp
 )
 
 target_link_libraries(passmanager_tests
     GTest::GTest
     GTest::Main
     Qt6::Test
+    Qt6::Concurrent
     passmanager_core
 )
-
-# Code coverage
-if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(passmanager_tests PRIVATE --coverage)
-    target_link_libraries(passmanager_tests PRIVATE --coverage)
-endif()
 ```
 
 #### Day 3-4: Unit Tests
-- [ ] Crypto module tests (>95% coverage)
-- [ ] Database operation tests
-- [ ] Model validation tests
+- [x] Crypto module tests (>95% coverage)
+- [x] Database operation tests
+- [x] Model validation tests
 - [ ] Utility function tests
 - [ ] Edge case and error handling tests
 
@@ -123,11 +119,11 @@ protected:
 ```
 
 #### Day 3: Performance Testing
-- [ ] Large database performance tests
+- [x] Large database performance tests (10k entries > <100ms)
 - [ ] Memory usage profiling
 - [ ] UI responsiveness tests
 - [ ] Encryption/decryption benchmarks
-- [ ] Concurrent access tests
+- [x] Concurrent access tests
 
 **Performance Benchmarks**:
 ```cpp

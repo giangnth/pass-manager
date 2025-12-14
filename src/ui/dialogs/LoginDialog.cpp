@@ -1,6 +1,6 @@
-#include "LoginDialog.h"
 #include "../../core/services/PasswordService.h"
 #include "../../core/security/KeyringManager.h"
+#include "../../core/security/RateLimiter.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -73,6 +73,15 @@ void LoginDialog::checkKeyring() {
 }
 
 void LoginDialog::onLogin() {
+    auto& rateLimiter = Core::Security::RateLimiter::instance();
+    const QString actionId = "master_login";
+
+    if (rateLimiter.isBlocked(actionId)) {
+        qint64 seconds = rateLimiter.secondsRemaining(actionId);
+        m_statusLabel->setText(QString("Too many attempts. Try again in %1s.").arg(seconds));
+        return;
+    }
+
     QString password = m_passwordEdit->text();
     if (password.isEmpty()) {
         m_statusLabel->setText("Password cannot be empty.");
@@ -83,6 +92,9 @@ void LoginDialog::onLogin() {
     
     // Try to unlock
     if (Core::Services::PasswordService::instance().unlockDatabase(m_dbPath, securePass)) {
+        // Success
+        rateLimiter.reset(actionId);
+
         // Save to keyring if requested
         if (m_saveToKeyring->isChecked()) {
              auto keyring = Core::Security::KeyringManager::create();
@@ -92,10 +104,18 @@ void LoginDialog::onLogin() {
         }
         accept();
     } else {
-        m_statusLabel->setText("Incorrect password or corrupt database.");
+        // Failure
+        rateLimiter.recordFailure(actionId);
+        if (rateLimiter.isBlocked(actionId)) {
+             qint64 seconds = rateLimiter.secondsRemaining(actionId);
+             m_statusLabel->setText(QString("Incorrect password. Locked for %1s.").arg(seconds));
+        } else {
+             m_statusLabel->setText("Incorrect password or corrupt database.");
+        }
         m_passwordEdit->clear();
         m_passwordEdit->setFocus();
     }
 }
 
 } // namespace UI::Dialogs
+
