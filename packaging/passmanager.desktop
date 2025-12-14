@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=PassManager
+GenericName=Password Manager
+Comment=Secure password manager for Linux
+Exec=passmanager %f
+Icon=passmanager
+Terminal=false
+Categories=Utility;Security;Qt;
+Keywords=password;manager;security;lock;
+StartupNotify=true
+MimeType=application/x-passmanager;

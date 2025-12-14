@@ -1,0 +1,28 @@
+Source: passmanager
+Section: utils
+Priority: optional
+Maintainer: PassManager Team <team@passmanager.org>
+Build-Depends: debhelper-compat (= 13),
+               cmake (>= 3.20),
+               qt6-base-dev,
+               libsqlcipher-dev,
+               libsodium-dev,
+               libsecret-1-dev,
+               libqrencode-dev,
+               libzbar-dev,
+               pkg-config
+Standards-Version: 4.6.0
+Homepage: https://passmanager.org
+
+Package: passmanager
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Secure password manager for Linux
+ A secure, feature-rich password manager with TOTP support,
+ encrypted storage (SQLCipher + Argon2), and system integration.
+ .
+ Features:
+  * AES-256-GCM Encryption
+  * TOTP Generation
+  * Cloud Synchronization (Google Drive)
+  * System Keyring Integration

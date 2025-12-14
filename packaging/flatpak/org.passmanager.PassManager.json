@@ -1,0 +1,40 @@
+{
+    "app-id": "org.passmanager.PassManager",
+    "runtime": "org.freedesktop.Platform",
+    "runtime-version": "22.08",
+    "sdk": "org.freedesktop.Sdk",
+    "command": "passmanager",
+    "finish-args": [
+        "--share=ipc",
+        "--socket=x11",
+        "--socket=wayland",
+        "--device=dri",
+        "--talk-name=org.freedesktop.secrets",
+        "--filesystem=home",
+        "--talk-name=org.kde.kwalletd5"
+    ],
+    "modules": [
+        {
+            "name": "sqlcipher",
+            "buildsystem": "cmake-ninja",
+            "config-opts": ["-DENABLE_TEMP_STORE=yes"],
+            "sources": [
+                {
+                    "type": "archive",
+                    "url": "https://github.com/sqlcipher/sqlcipher/archive/v4.5.3.tar.gz",
+                    "sha256": "50c05df1458df81f215d8624237eb3aa863c467e2a9b405527f5160863071b76"
+                }
+            ]
+        },
+        {
+            "name": "passmanager",
+            "buildsystem": "cmake-ninja",
+            "sources": [
+                {
+                    "type": "dir",
+                    "path": "../../"
+                }
+            ]
+        }
+    ]
+}

@@ -1,3 +1,4 @@
+#include "LoginDialog.h"
 #include "../../core/services/PasswordService.h"
 #include "../../core/security/KeyringManager.h"
 #include "../../core/security/RateLimiter.h"

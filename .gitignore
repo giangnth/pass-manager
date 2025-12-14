@@ -41,3 +41,4 @@ Makefile*
 Thumbs.db
 build/
 *.db
+!scripts/

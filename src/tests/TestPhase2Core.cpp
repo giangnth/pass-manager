@@ -33,8 +33,9 @@ void testCategoryRepository(Core::Database::DatabaseManager& db) {
     }
     assert(found);
 
-    // 3. Update
-    bool updated = catRepo.update(workId, "Work Updated", "#00FF00");
+    // Update
+    bool updated = catRepo.update(workId, "Work Updated", "#0000FF", "", 0, "");
+    // QVERIFY is not available in this context, using assert for consistency
     assert(updated);
     auto c = catRepo.get(workId);
     assert(c.name == "Work Updated");

@@ -7,11 +7,11 @@
 ### Week 15: Package Creation & Distribution Setup
 
 #### Day 1-2: Ubuntu PPA Setup
-- [ ] Create Launchpad account and team
-- [ ] Set up PPA (Personal Package Archive)
-- [ ] Create Debian packaging files
+- [ ] Create Launchpad account and team (External)
+- [ ] Set up PPA (Personal Package Archive) (External)
+- [x] Create Debian packaging files (control, rules, copyright)
 - [ ] Configure GPG signing keys
-- [ ] Set up automated build pipeline
+- [x] Set up automated build pipeline (GitHub Actions release.yml)
 
 **Debian Package Structure**:
 ```
@@ -54,11 +54,11 @@ Description: Secure password manager for Linux
 ```
 
 #### Day 3-4: Flatpak Package
-- [ ] Create Flatpak manifest
-- [ ] Set up Freedesktop runtime
-- [ ] Configure permissions and portals
-- [ ] Create application metadata
-- [ ] Submit to Flathub
+- [x] Create Flatpak manifest
+- [x] Set up Freedesktop runtime (Defined in manifest)
+- [x] Configure permissions and portals (Defined in manifest)
+- [x] Create application metadata (Desktop file exists)
+- [ ] Submit to Flathub (External)
 
 **Flatpak Manifest Example**:
 ```json
@@ -104,11 +104,11 @@ Description: Secure password manager for Linux
 ```
 
 #### Day 5: AppImage Creation
-- [ ] Install linuxdeploy toolchain
-- [ ] Create AppImage script
-- [ ] Bundle all dependencies
-- [ ] Create desktop integration
-- [ ] Set up update mechanism
+- [x] Install linuxdeploy toolchain (Script handles this)
+- [x] Create AppImage script
+- [x] Bundle all dependencies (Script handles this)
+- [x] Create desktop integration (Script handles this)
+- [x] Set up update mechanism (AppImageUpdate zsync)
 
 **AppImage Build Script**:
 ```bash
@@ -169,9 +169,9 @@ website/
 
 #### Day 3: Code Signing & Security
 - [ ] Generate code signing certificates
-- [ ] Sign all binaries
-- [ ] Create GPG signatures
-- [ ] Set up checksums
+- [ ] Sign all binaries (Script created)
+- [ ] Create GPG signatures (Script created)
+- [x] Set up checksums (Script created)
 - [ ] Prepare security statement
 
 **Signing Script**:
